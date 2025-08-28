@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ads Analytics Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <h1 class="logo">Ads Analytics Hub</h1>
+                <nav class="nav">
+                    <button class="nav-item active" data-tab="overview">Overview</button>
+                    <button class="nav-item" data-tab="analytics">Analytics</button>
+                    <button class="nav-item" data-tab="reports">Reports</button>
+                    <button class="nav-item" data-tab="recommendations">Recommendations</button>
+                    <button class="nav-item" data-tab="conversation">Conversation</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <div class="container">
+                    <!-- Filters -->
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label class="filter-label">Time Period:</label>
+                            <div class="time-filters">
+                                <button class="filter-btn active" data-period="7">7D</button>
+                                <button class="filter-btn" data-period="14">14D</button>
+                                <button class="filter-btn" data-period="30">30D</button>
+                                <button class="filter-btn" data-period="90">90D</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Platform:</label>
+                            <div class="platform-filters">
+                                <button class="platform-chip active" data-platform="all">All</button>
+                                <button class="platform-chip" data-platform="meta">Meta</button>
+                                <button class="platform-chip" data-platform="google">Google</button>
+                                <button class="platform-chip" data-platform="linkedin">LinkedIn</button>
+                                <button class="platform-chip" data-platform="tiktok">TikTok</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <h3>Total Spend</h3>
+                            <div class="kpi-value" id="totalSpend">$45,678.90</div>
+                            <div class="kpi-change positive">+12.5% vs last period</div>
+                        </div>
+                        <div class="kpi-card">
+                            <h3>Revenue</h3>
+                            <div class="kpi-value" id="totalRevenue">$156,789.45</div>
+                            <div class="kpi-change positive">+18.3% vs last period</div>
+                        </div>
+                        <div class="kpi-card">
+                            <h3>ROAS</h3>
+                            <div class="kpi-value" id="roas">3.43</div>
+                            <div class="kpi-change positive">+5.2% vs last period</div>
+                        </div>
+                        <div class="kpi-card">
+                            <h3>CPA</h3>
+                            <div class="kpi-value" id="cpa">$23.45</div>
+                            <div class="kpi-change negative">+8.1% vs last period</div>
+                        </div>
+                        <div class="kpi-card">
+                            <h3>Impressions</h3>
+                            <div class="kpi-value" id="impressions">2.46M</div>
+                            <div class="kpi-change positive">+15.7% vs last period</div>
+                        </div>
+                        <div class="kpi-card">
+                            <h3>Clicks</h3>
+                            <div class="kpi-value" id="clicks">89.6K</div>
+                            <div class="kpi-change positive">+22.4% vs last period</div>
+                        </div>
+                        <div class="kpi-card">
+                            <h3>CTR</h3>
+                            <div class="kpi-value" id="ctr">3.65%</div>
+                            <div class="kpi-change positive">+0.3% vs last period</div>
+                        </div>
+                        <div class="kpi-card">
+                            <h3>Conversions</h3>
+                            <div class="kpi-value" id="conversions">1,947</div>
+                            <div class="kpi-change positive">+19.6% vs last period</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-section">
+                        <div class="chart-container">
+                            <h3>Performance Trend</h3>
+                            <div style="position: relative; height: 400px;">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <h3>Platform Performance</h3>
+                            <div style="position: relative; height: 400px;">
+                                <canvas id="platformChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Campaigns Table -->
+                    <div class="campaigns-section">
+                        <h3>Top Performing Campaigns</h3>
+                        <div class="table-container">
+                            <table class="campaigns-table">
+                                <thead>
+                                    <tr>
+                                        <th class="sortable" data-sort="name">Campaign Name</th>
+                                        <th class="sortable" data-sort="platform">Platform</th>
+                                        <th class="sortable" data-sort="spend">Spend</th>
+                                        <th class="sortable" data-sort="revenue">Revenue</th>
+                                        <th class="sortable" data-sort="roas">ROAS</th>
+                                        <th class="sortable" data-sort="cpa">CPA</th>
+                                        <th class="sortable" data-sort="status">Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="campaignsTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content">
+                <div class="container">
+                    <div class="analytics-layout">
+                        <div class="analytics-sidebar">
+                            <h3>Filters</h3>
+                            <div class="filter-section">
+                                <label class="form-label">Date Range</label>
+                                <select class="form-control">
+                                    <option>Last 7 days</option>
+                                    <option>Last 30 days</option>
+                                    <option>Last 90 days</option>
+                                    <option>Custom</option>
+                                </select>
+                            </div>
+                            <div class="filter-section">
+                                <label class="form-label">Platform</label>
+                                <div class="checkbox-group">
+                                    <label><input type="checkbox" checked> All Platforms</label>
+                                    <label><input type="checkbox"> Meta</label>
+                                    <label><input type="checkbox"> Google</label>
+                                    <label><input type="checkbox"> LinkedIn</label>
+                                    <label><input type="checkbox"> TikTok</label>
+                                </div>
+                            </div>
+                            <div class="filter-section">
+                                <label class="form-label">Campaign Status</label>
+                                <select class="form-control">
+                                    <option>All</option>
+                                    <option>Active</option>
+                                    <option>Paused</option>
+                                </select>
+                            </div>
+                            <div class="filter-section">
+                                <label class="form-label">Budget Range</label>
+                                <input type="range" class="form-control" min="0" max="50000" value="25000">
+                                <div class="range-labels">
+                                    <span>$0</span>
+                                    <span>$50,000</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="analytics-content">
+                            <div class="analytics-controls">
+                                <select class="form-control metric-selector">
+                                    <option value="spend">Spend</option>
+                                    <option value="revenue">Revenue</option>
+                                    <option value="roas">ROAS</option>
+                                    <option value="cpa">CPA</option>
+                                </select>
+                                <select class="form-control chart-type-selector">
+                                    <option value="line">Line Chart</option>
+                                    <option value="bar">Bar Chart</option>
+                                    <option value="pie">Pie Chart</option>
+                                </select>
+                            </div>
+                            <div class="analytics-chart">
+                                <div style="position: relative; height: 500px;">
+                                    <canvas id="analyticsChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="analytics-table">
+                                <h4>Detailed Data</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Campaign</th>
+                                            <th>Platform</th>
+                                            <th>Spend</th>
+                                            <th>Revenue</th>
+                                            <th>ROAS</th>
+                                            <th>Conversions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="analyticsTableBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+                <div class="container">
+                    <h2>Reports</h2>
+                    <div class="reports-section">
+                        <div class="reports-sidebar">
+                            <h3>Report Templates</h3>
+                            <div class="report-template" data-template="daily">
+                                <h4>Daily Performance Summary</h4>
+                                <p>Daily breakdown of key metrics</p>
+                            </div>
+                            <div class="report-template" data-template="weekly">
+                                <h4>Weekly Campaign Review</h4>
+                                <p>Weekly performance analysis</p>
+                            </div>
+                            <div class="report-template" data-template="monthly">
+                                <h4>Monthly ROI Analysis</h4>
+                                <p>Comprehensive monthly report</p>
+                            </div>
+                            <div class="report-template" data-template="creative">
+                                <h4>Creative Performance Report</h4>
+                                <p>Creative asset performance analysis</p>
+                            </div>
+                            <div class="report-template" data-template="audience">
+                                <h4>Audience Insights Report</h4>
+                                <p>Audience segment performance</p>
+                            </div>
+                        </div>
+                        <div class="reports-content">
+                            <div class="report-builder">
+                                <h3>Custom Report Builder</h3>
+                                <div class="report-controls">
+                                    <div class="form-group">
+                                        <label class="form-label">Report Name</label>
+                                        <input type="text" class="form-control" placeholder="Enter report name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Date Range</label>
+                                        <select class="form-control">
+                                            <option>Last 7 days</option>
+                                            <option>Last 30 days</option>
+                                            <option>Last 90 days</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Metrics</label>
+                                        <div class="checkbox-group">
+                                            <label><input type="checkbox" checked> Spend</label>
+                                            <label><input type="checkbox" checked> Revenue</label>
+                                            <label><input type="checkbox" checked> ROAS</label>
+                                            <label><input type="checkbox"> CTR</label>
+                                            <label><input type="checkbox"> CPA</label>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <button class="btn btn--primary">Generate Report</button>
+                                        <button class="btn btn--secondary">Export PDF</button>
+                                        <button class="btn btn--secondary">Export CSV</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="report-preview">
+                                <h3>Report Preview</h3>
+                                <div class="report-content" id="reportContent">
+                                    <p>Select a template or build a custom report to see preview</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Tab -->
+            <div id="recommendations" class="tab-content">
+                <div class="container">
+                    <h2>AI Recommendations</h2>
+                    <div class="recommendations-grid" id="recommendationsGrid">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversation Tab -->
+            <div id="conversation" class="tab-content">
+                <div class="container">
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <h2>AI Analytics Assistant</h2>
+                            <p>Ask me anything about your ad performance</p>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message ai-message">
+                                <div class="message-content">
+                                    <p>Hello! I'm your AI analytics assistant. I can help you analyze your ad performance data. Try asking me questions like:</p>
+                                    <div class="suggestion-chips">
+                                        <button class="suggestion-chip">Which campaigns performed best this week?</button>
+                                        <button class="suggestion-chip">Show me creative fatigue alerts</button>
+                                        <button class="suggestion-chip">Compare Meta vs Google performance</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-container">
+                            <input type="text" id="chatInput" class="chat-input" placeholder="Ask about your ad performance...">
+                            <button id="sendMessage" class="btn btn--primary">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="loading-spinner"></div>
+            <p>Loading data...</p>
+        </div>
+
+        <!-- Modal for Drill Down -->
+        <div id="drillDownModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Campaign Details</h3>
+                    <button id="closeModal" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
